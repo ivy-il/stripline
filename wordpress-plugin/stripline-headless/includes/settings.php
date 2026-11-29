@@ -18,6 +18,12 @@ function stripline_get_settings(): array {
         if ($v === null) continue;
         $out[$k] = $v;
     }
+    // The top menu comes from מראה ← תפריטים ("תפריט עליון באתר") once a menu is set there (includes/menu.php).
+    $menu = stripline_menu_links();
+    if ($menu !== null) {
+        $out['nav_links'] = $menu;
+        $out['nav_from_menu'] = true;
+    }
     return $out;
 }
 

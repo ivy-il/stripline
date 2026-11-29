@@ -11,6 +11,7 @@ import type { Link as NavLink } from "@/lib/types";
 /** The menu and both logos come from WordPress > תוכן האתר > כללי. */
 export default function Header({
   links,
+  fromMenu = false,
   logoDark,
   logoLight,
   logoAlt,
@@ -18,6 +19,8 @@ export default function Header({
   searchLabels,
 }: {
   links: NavLink[];
+  /** The links come from the WordPress menu: shown exactly as set there, nothing added. */
+  fromMenu?: boolean;
   logoDark: string;
   logoLight: string;
   logoAlt: string;
@@ -48,13 +51,14 @@ export default function Header({
     setSearchOpen(false);
   }, [path]);
 
-  // Home (first) and the catalog (before the contact link) always have their own menu items, even if the CMS menu leaves them out.
+  // The WordPress menu (מראה ← תפריטים) is shown as set there. The old settings field gets home (first) and the catalog
+  // (before the contact link) added when it leaves them out.
   const withCatalog = links.some((n) => n.href === "/catalog") ? links : (() => {
     const at = links.findIndex((n) => n.href === "/contact");
     const item = { label: "קטלוג", href: "/catalog" };
     return at < 0 ? [...links, item] : [...links.slice(0, at), item, ...links.slice(at)];
   })();
-  const nav = withCatalog.some((n) => n.href === "/") ? withCatalog : [{ label: "דף הבית", href: "/" }, ...withCatalog];
+  const nav = fromMenu ? links : withCatalog.some((n) => n.href === "/") ? withCatalog : [{ label: "דף הבית", href: "/" }, ...withCatalog];
 
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const cls = [

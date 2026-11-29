@@ -34,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Header
           links={settings.nav_links}
+          fromMenu={settings.nav_from_menu === true}
           logoDark={settings.logo_dark}
           logoLight={settings.logo_light}
           logoAlt={`${settings.site_name} ${settings.site_tagline}`}
