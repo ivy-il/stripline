@@ -55,7 +55,12 @@ function stripline_menu_href(string $url): string {
  * site used to add itself) and set it at the location, so moving to the menu changes nothing on the site.
  */
 add_action('admin_init', function () {
-    if (get_option('stripline_menu_seeded') || !current_user_can('edit_theme_options')) return;
+    if (!get_option('stripline_menu_seeded') && current_user_can('edit_theme_options')) stripline_menu_seed();
+});
+
+/** Also run by tools/deploy-plugin.sh (wp eval) right after a deploy. */
+function stripline_menu_seed(): void {
+    if (get_option('stripline_menu_seeded')) return;
     update_option('stripline_menu_seeded', 1, false);
     $locations = get_nav_menu_locations();
     if (!empty($locations[STRIPLINE_MENU_LOCATION])) return;
@@ -94,7 +99,7 @@ add_action('admin_init', function () {
     $locations[STRIPLINE_MENU_LOCATION] = $menu_id;
     set_theme_mod('nav_menu_locations', $locations);
     stripline_revalidate(['settings']);
-});
+}
 
 // The site refreshes as soon as the menu, its items or its location change.
 foreach (['wp_update_nav_menu', 'wp_delete_nav_menu'] as $h) {
