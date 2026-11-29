@@ -24,12 +24,14 @@ export function BookInfoPage({ spread: s, labels, onAct, sharp = false, phone = 
         <span className="bp-head">
           <span className="bp-title">
             <span className="bp-name">{s.name}</span>
+            {/* The subtitle and code line (bp-code) is hidden in the flip book; to show it again, restore this block:
             {(s.subtitle || s.code) && (
               <span className="bp-code">
                 {s.subtitle ? <span>{s.subtitle} </span> : null}
                 {s.code ? <bdi dir="ltr">{s.code}</bdi> : null}
               </span>
             )}
+            */}
           </span>
           <button type="button" className="bp-thumb" onClick={(e) => { e.stopPropagation(); onAct(s.slug, "zoom"); }} aria-label="הגדלת התמונה">
             <img draggable={false} src={s.image} srcSet={s.imageSrcSet} sizes={BOOK_PRODUCT_SIZES} alt={s.name} loading={sharp ? "eager" : "lazy"} />
