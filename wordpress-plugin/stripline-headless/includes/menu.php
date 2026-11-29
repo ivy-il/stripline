@@ -101,11 +101,17 @@ function stripline_menu_seed(): void {
     stripline_revalidate(['settings']);
 }
 
-// The site refreshes as soon as the menu, its items or its location change.
-foreach (['wp_update_nav_menu', 'wp_delete_nav_menu'] as $h) {
-    add_action($h, fn() => stripline_revalidate(['settings']));
+// The site refreshes as soon as the menu, its items or its location change: once per save, at its end.
+function stripline_menu_changed(): void {
+    static $queued = false;
+    if ($queued) return;
+    $queued = true;
+    add_action('shutdown', fn() => stripline_revalidate(['settings']));
 }
-add_action('update_option_theme_mods_' . get_option('stylesheet'), fn() => stripline_revalidate(['settings']));
+foreach (['wp_update_nav_menu', 'wp_delete_nav_menu', 'wp_add_nav_menu_item', 'wp_update_nav_menu_item'] as $h) {
+    add_action($h, 'stripline_menu_changed');
+}
+add_action('update_option_theme_mods_' . get_option('stylesheet'), 'stripline_menu_changed');
 
 /** A note on the old field: the menu is edited under מראה ← תפריטים now. */
 add_filter('stripline_settings_fields', function (array $fields) {
