@@ -325,7 +325,7 @@ h1,h2,h3{text-wrap:balance;font-weight:var(--fw-reg)}
 .tile img.on-grey,.pc .ph img.on-grey{mix-blend-mode:darken}
 .pc h3{font-size:var(--fs-card);font-weight:var(--fw-med);line-height:var(--lh-card)}
 .pc .code{direction:ltr;text-align:right;font-size:var(--fs-xs);letter-spacing:.08em;color:var(--brass);font-weight:var(--fw-med);line-height:var(--lh-xs)}
-.pc p{color:var(--muted);font-size:var(--fs-small);line-height:var(--lh-small)}
+.pc p{text-align:justify;color:var(--muted);font-size:var(--fs-small);line-height:var(--lh-small)}
 .fam-next{margin-top:var(--sec)}
 /* ---------- PROJECTS ---------- */
 .proj{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
