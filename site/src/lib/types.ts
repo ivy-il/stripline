@@ -105,6 +105,8 @@ export type Settings = CmsSettings & {
   contact_text: string;
   // Page copy, all editable in WordPress > Settings > STRIPLINE (one tab per page).
   nav_links: Link[];
+  /** True when nav_links come from the WordPress menu (מראה ← תפריטים): the header shows them exactly as set there. */
+  nav_from_menu?: boolean;
   visual_disclosure: string;
   projects_title: string;
   projects_text: string;

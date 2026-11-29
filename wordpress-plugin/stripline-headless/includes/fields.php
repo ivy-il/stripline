@@ -292,7 +292,7 @@ function stripline_settings_fields(): array {
     foreach ($f as $k => $d) {
         $out[$k] = ['group' => $d[0], 'label' => $d[1], 'type' => $d[2], 'dir' => $d[3] ?? '', 'default' => stripline_setting_to_text($d[2], $seed[$k] ?? '')];
     }
-    return $out;
+    return apply_filters('stripline_settings_fields', $out);
 }
 
 /** Options of the 'choice' fields (a select box): saved value => label. The first is the default. */
