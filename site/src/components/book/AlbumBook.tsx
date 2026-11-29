@@ -255,10 +255,15 @@ const PaperBook = forwardRef<PaperBookHandle, {
   const pageOf = useCallback((spread: number, deck: number) => (deck === 1 ? spread : single ? last - spread : 2 * (last - spread)), [last, single]);
   // page-flip runs every animated turn through its click check, and `disableFlipByClick` (kept so a
   // tap opens the product) rejects them all in portrait. Lift it for the instant of a deliberate turn.
+  // A turn asked for while the book is busy (a leaf still moving, a corner folded under the mouse, or the book
+  // not built yet) waits here and runs as soon as the book is at rest, instead of being dropped.
+  const pending = useRef<number | null>(null);
   const turnTo = useCallback((spread: number) => {
     const decks = flips.current;
     const reading = (pf: import("page-flip").PageFlip) => (pf as unknown as { getState(): string }).getState() === "read";
-    if (!decks.length || !decks.every(reading) || spread === current.current) return;
+    if (!decks.length || !decks.every(reading)) { pending.current = spread; return; }
+    pending.current = null;
+    if (spread === current.current) return;
     const deck = decks.length > 1 && spread > current.current ? 1 : 0;
     showDeck([back, fwd], deck);
     active.current = deck;
@@ -268,8 +273,11 @@ const PaperBook = forwardRef<PaperBookHandle, {
     try { pf.flip(pageOf(spread, deck)); } finally { settings.disableFlipByClick = true; }
   }, [pageOf]);
 
+  const turnRef = useRef(turnTo);
+  useEffect(() => { turnRef.current = turnTo; }, [turnTo]);
+
   useImperativeHandle(ref, () => ({
-    // Ignored mid-turn: page-flip drops a flip() issued while a leaf is still moving.
+    // Mid-turn it waits for the book to come to rest (see `pending`): page-flip drops a flip() issued while a leaf moves.
     goTo: turnTo,
   }), [turnTo]);
 
@@ -329,7 +337,11 @@ const PaperBook = forwardRef<PaperBookHandle, {
           onIndex(current.current);
           flips.current.forEach((other, i) => { if (i !== deck) other.turnToPage(pageOf(current.current, i)); });
         });
-        pf.on("changeState", (event) => { if (event.data !== "read" && press.current) press.current.moved = true; });
+        pf.on("changeState", (event) => {
+          if (event.data !== "read" && press.current) press.current.moved = true;
+          // At rest again: run a turn that was asked for meanwhile (after page-flip finishes its own handler).
+          if (event.data === "read" && pending.current !== null) setTimeout(() => { if (pending.current !== null) turnRef.current(pending.current); });
+        });
         cleanups.push(() => {
           for (const page of pageEls) {
             page.removeAttribute("style");
@@ -345,6 +357,7 @@ const PaperBook = forwardRef<PaperBookHandle, {
       showDeck([back, fwd], 0);
       onIndex(first);
       setReady(true);
+      if (pending.current !== null) turnRef.current(pending.current);
     });
     return () => {
       cancelled = true;
