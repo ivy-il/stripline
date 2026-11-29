@@ -7,7 +7,7 @@
 | | איפה | הערות |
 |---|---|---|
 | אתר | `site/` | Next.js 16 (App Router, Turbopack, Tailwind v4, Three.js). לפני שכותבים קוד קוראים את `site/AGENTS.md`, כי ה-API שונה ממה שמוכר |
-| תוסף וורדפרס | `wordpress-plugin/stripline-headless/` | REST בכתובת `/wp-json/stripline/v1`, וקריאה ל-`/api/revalidate` אחרי כל שמירה. בונים zip עם `C:\Windows\System32\tar.exe -a -c -f stripline-headless.zip stripline-headless`, מתוך `wordpress-plugin/`. ב-Git Bash `tar.exe` הוא GNU tar, שיוצר tar במקום zip, ווורדפרס דוחה אותו (Incompatible Archive) |
+| תוסף וורדפרס | `wordpress-plugin/stripline-headless/` | REST בכתובת `/wp-json/stripline/v1`, וקריאה ל-`/api/revalidate` אחרי כל שמירה. **פריסה:** אחרי commit מריצים `bash tools/deploy-plugin.sh`, שמעלה ב-SSH את מה שב-Git (לא קבצים שלא נשמרו ב-commit) ל-`/home/stripline/domains/cms.stripline.co.il` בשרת box21, ושומר גיבוי של הגרסה הקודמת ב-`/home/stripline/plugin-backups`. לא צריך zip. אם בכל זאת צריך zip: `C:\Windows\System32\tar.exe -a -c -f stripline-headless.zip stripline-headless` מתוך `wordpress-plugin/` (ה-tar של Git Bash יוצר tar ולא zip) |
 | כלי חילוץ | `tools/` | סקריפטי Python חד-פעמיים שחילצו את הקטלוג |
 | פריסה חלופית | `deploy/`, `DEPLOY-DIRECTADMIN.md` | גרסה סטטית ושרת Node עם root. **לא בשימוש כרגע** |
 
@@ -50,11 +50,11 @@ npm run dev            # http://localhost:3000. בלי WP_API_URL האתר רץ 
   - `productHasDrawing`: האם להציג את כפתור השרטוט.
   - `productHasInstallation`: כפתור הוראות ההתקנה מוצג רק כשיש תוכן התקנה אמיתי (שלבים, הערות הרכבה, PDF או שרטוט התקנה). אביזרים בלבד לא מספיקים.
 - הטקסטים הקבועים של האתר נמצאים ב-`src/data/settings.json`, ווורדפרס גובר עליהם.
+- התפריט העליון נערך בוורדפרס ב**מראה ← תפריטים** (מיקום "תפריט עליון באתר"), ומגיע ל-API כ-`nav_links` עם `nav_from_menu`. השדה הישן ב"תוכן האתר" הוא רק גיבוי.
 
 ## פתוח
 
 - טופס יצירת הקשר ב-Vercel עוד לא נבדק מקצה לקצה: האם הפנייה מגיעה למייל ונשמרת בוורדפרס תחת "פניות מהאתר".
-- לא ידוע אם גרסה 1.5.0 של התוסף (כפתור הסנכרון) הותקנה בוורדפרס.
 - ב-`public_html` של `stripline.co.il` ב-DirectAdmin נשארו קבצים סטטיים ישנים שכבר לא מוגשים. אפשר למחוק אותם, אבל לא לגעת בוורדפרס.
 
 ## העדפות עבודה
