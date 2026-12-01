@@ -193,9 +193,10 @@
     0 34px 60px -28px rgba(24, 23, 22, .45), 0 10px 24px -12px rgba(24, 23, 22, .25);
 }
 .album-magazine .sp-page { background: #fff; }
-/* Stronger fold and page edges (closer to the printed reference). */
-.bp-spread-left::after { background: linear-gradient(to left, rgba(0, 0, 0, .42), rgba(0, 0, 0, .2) 2.2%, rgba(0, 0, 0, .08) 6%, rgba(0, 0, 0, .02) 11%, transparent 16%); }
-.bp-spread-right::after { background: linear-gradient(to right, rgba(0, 0, 0, .45), rgba(0, 0, 0, .22) 1.8%, rgba(0, 0, 0, .08) 5%, rgba(0, 0, 0, .02) 10%, transparent 15%), linear-gradient(to right, transparent 0, rgba(255, 255, 255, .22) .8%, transparent 2%); }
+/* A soft fold: a light shade at the spine only, so the photo running across both pages is not darkened or
+   broken by a bright line (the client found the stronger fold distorted the picture). Page edges stay strong. */
+.bp-spread-left::after { background: linear-gradient(to left, rgba(0, 0, 0, .14), rgba(0, 0, 0, .06) 1.5%, rgba(0, 0, 0, .02) 4%, transparent 7%); }
+.bp-spread-right::after { background: linear-gradient(to right, rgba(0, 0, 0, .15), rgba(0, 0, 0, .06) 1.2%, rgba(0, 0, 0, .02) 3.5%, transparent 6%); }
 .album-paper.album-magazine {
   box-shadow:
     -2px 1px 0 #fff, -3px 1px 0 #c9c2b6, -5px 2px 0 #fff, -6px 2px 0 #c3bbae, -8px 3px 0 #fff, -9px 3px 0 #bdb4a6, -11px 4px 0 #faf8f5, -12px 4px 0 #b5ab9c,
