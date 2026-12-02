@@ -63,3 +63,11 @@
   .prod-agents-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .prod-agents-btns .btn{justify-content:center;padding-inline:.9em;gap:8px}
 }
+
+/* Section 5: the book's "מידות" button lands on the sizes row, under the sticky header. */
+#sizes { scroll-margin-top: 110px; }
+/* Section 6: the product page's buttons keep one width on a phone, not stretched to fill each row. */
+@media (max-width: 600px) {
+  .prod-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prod-acts .btn { width: 100%; min-width: 0; }
+}

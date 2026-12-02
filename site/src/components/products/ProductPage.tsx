@@ -81,7 +81,7 @@ export default function ProductPage({ product, family, related, s }: { product: 
             )}
             <dl className="prod-spec">
               {(sizes.length > 0 || product.lengths.length > 0 || product.heights.length > 0) && (
-                <div>
+                <div id="sizes">
                   <dt>{s.pp_sizes}</dt>
                   <dd>
                     {sizes.map((s) => <span key={s}>{s}</span>)}
