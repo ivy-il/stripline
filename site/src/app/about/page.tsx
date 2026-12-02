@@ -51,7 +51,7 @@ export default async function AboutPage() {
               <div key={st.title + st.text} className="stat"><span className="lbl">{st.text}</span><span className="num">{st.title}</span></div>
             ))}
             {s.about_dark && <div className="dark"><p><Rich text={s.about_dark} /></p></div>}
-            {s.about_intro_image && <div className="ph bleed-end"><img src={s.about_intro_image} alt="" /></div>}
+            {s.about_intro_image && <div className="ph bleed-end"><img src={s.about_intro_image} alt="" loading="lazy" /></div>}
           </div>
         </div>
 
@@ -72,7 +72,7 @@ export default async function AboutPage() {
         )}
 
         <div className="ab-split">
-          {s.about_split_image && <div className="ph bleed-start"><img src={s.about_split_image} alt="" /></div>}
+          {s.about_split_image && <div className="ph bleed-start"><img src={s.about_split_image} alt="" loading="lazy" /></div>}
           <div className="t">
             <h2><Rich text={s.about_split_title} /></h2>
             <Paras text={s.about_split_text} first="strong" />
@@ -118,7 +118,7 @@ export default async function AboutPage() {
           <h2>{s.about_partners_title}</h2>
           <div className="roles">{lines(s.about_partners).map((r) => <span key={r}>{r}</span>)}</div>
         </div>
-        <div className="summary"><p>{s.about_wordmark && <img className="sum-logo" src={s.about_wordmark} alt={s.site_name} />} <span className="sum-tx">{s.about_summary}</span></p></div>
+        <div className="summary"><p>{s.about_wordmark && <img className="sum-logo" src={s.about_wordmark} alt={s.site_name} loading="lazy" />} <span className="sum-tx">{s.about_summary}</span></p></div>
       </div>
 
       <div data-section="about-cta" className="cta">

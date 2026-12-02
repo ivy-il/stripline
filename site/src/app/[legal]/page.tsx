@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSettings } from "@/lib/wp";
 import type { Settings } from "@/lib/types";
+import { legalHtml } from "@/lib/legal-html";
 
 // Written in WordPress > תוכן האתר > עמודים משפטיים, with its rich editor (the HTML is filtered there by wp_kses_post).
 const PAGES = ["privacy", "terms", "accessibility"] as const;
@@ -31,7 +32,7 @@ export default async function LegalPage({ params }: { params: Promise<{ legal: s
         <h1>{p.title}</h1>
         {p.meta && <p className="doc-meta" dangerouslySetInnerHTML={{ __html: p.meta }} />}
       </header>
-      <div className="doc-body" dangerouslySetInnerHTML={{ __html: p.body }} />
+      <div className="doc-body" dangerouslySetInnerHTML={{ __html: legalHtml(p.body) }} />
     </section>
   );
 }
