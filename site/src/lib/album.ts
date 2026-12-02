@@ -25,6 +25,12 @@ export type AlbumSpread = {
   imageSrcSet?: string;
   sceneSrcSet?: string;
   description: string;
+  /** The opening page's summary (up to four lines): the short description, else the start of the full one. */
+  summary: string;
+  /** The details page: the whole description, split over continuation pages when it is long. */
+  fullDescription: string;
+  /** Where the ventilation sits in the room photo (CSS object-position), so every crop keeps it in view. */
+  sceneFocus?: string;
   features: string[];
   sizes: string[];
   materials: string[];
@@ -46,8 +52,12 @@ export function buildAlbumSpreads(settings: Settings, families: Family[], produc
       familyName: family.name_he,
       familyNameEn: family.name,
       image: productImage(p),
-      scene: p.hero_image || family.image || settings.book_image || settings.hero_image,
+      scene: p.hero_image || p.banner_image || family.image || settings.book_image || settings.hero_image,
       description: p.description_he || p.short_he,
+      summary: (p.short_he || p.description_he || "").trim(),
+      fullDescription: (p.description_he || p.short_he || "").trim(),
+      // The banner's focal point belongs to the room photo only when the banner is that same photo.
+      sceneFocus: !p.banner_image && p.banner_focus?.trim() ? p.banner_focus.trim() : undefined,
       features: productFeatures(p),
       sizes: productSizes(p),
       materials: p.materials_he,

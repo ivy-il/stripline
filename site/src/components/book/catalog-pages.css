@@ -1,0 +1,126 @@
+/* The flip book's pages (CatalogPages.tsx; rejects doc, sections 4–6). Sizes follow the page (container units of
+   .album-face), so the spread scales with the book. --ps is the photo's share of the open spread: 70% on a wide
+   screen, 65% on a narrower one; the text takes the rest of the left page. */
+.album { --ps: .7; }
+@media (max-width: 1199px) { .album { --ps: .65; } }
+
+.cb-page { background: #fff; color: var(--ink); font-size: max(11px, 2.35cqw); line-height: 1.55; }
+.cb-page img { -webkit-user-drag: none; user-select: none; }
+
+/* The printed page number: the outer bottom corner of each page of a spread, one size and contrast everywhere
+   (over a photo it gets a soft shadow, never a white strip). */
+.cb-num { position: absolute; z-index: 3; bottom: 3.6cqh; font-size: max(11px, 1.9cqw); font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--muted); direction: ltr; pointer-events: none; }
+.cb-right .cb-num { right: 4.5cqw; }
+.cb-left .cb-num { left: 4.5cqw; }
+.cb-open.cb-right .cb-num { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 10px rgba(0, 0, 0, .35); }
+
+/* The fold: a subtle line and shade exactly in the middle of the spread (the spine is each page's inner edge). */
+.cb-page:not(.cb-phone)::after { position: absolute; inset: 0; z-index: 2; content: ''; pointer-events: none; }
+.cb-right:not(.cb-phone)::after { background: linear-gradient(to right, rgba(0, 0, 0, .16), rgba(0, 0, 0, .06) 1.2%, rgba(0, 0, 0, .015) 3.5%, transparent 6%); }
+.cb-left:not(.cb-phone)::after { background: linear-gradient(to left, rgba(0, 0, 0, .14), rgba(0, 0, 0, .05) 1.5%, rgba(0, 0, 0, .015) 4%, transparent 7%); }
+
+/* ---------- opening spread: the photo from the right page across the fold, to the bottom edge ---------- */
+.cb-photo-box { position: absolute; top: 0; bottom: 0; width: calc(var(--ps) * 200%); overflow: hidden; background: #2a2620; }
+.cb-open.cb-right .cb-photo-box { left: calc(100% - var(--ps) * 200%); }
+.cb-open.cb-left .cb-photo-box { left: calc(200% - var(--ps) * 200%); }
+.cb-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.cb-open-text { position: absolute; inset-block: 0; left: 0; width: calc(200% - var(--ps) * 200%); display: flex; flex-direction: column; gap: 2.4cqh; padding: 11cqh 5.5cqw 0; direction: rtl; }
+.cb-crumb { display: flex; flex-wrap: wrap; gap: .1em .45em; color: var(--brass); font-size: .88em; font-weight: 500; line-height: 1.4; }
+.cb-name { font-size: 2.05em; font-weight: 500; line-height: 1.12; text-wrap: balance; }
+.cb-summary { display: -webkit-box; overflow: hidden; color: #4a433c; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
+/* The PDF button: one fixed place on every opening page, clear of the page corner (page-flip turns from there). */
+.cb-open-text .cb-btn-pdf { position: absolute; bottom: 13cqh; inset-inline: 5.5cqw; }
+
+/* ---------- buttons: one size, also when only one is shown (a single button keeps its usual width) ---------- */
+.cb-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 2.5em; padding: .35em .8em; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-size: .86em; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.cb-btn:hover { background: var(--ink); color: #fff; }
+.cb-btn svg { width: 1.05em; height: 1.05em; flex: none; }
+.cb-btn-pdf, .cb-btn-dark { border-color: var(--ink); background: var(--ink); color: #fff; }
+.cb-btn-pdf:hover, .cb-btn-dark:hover { background: var(--brass); border-color: var(--brass); }
+.cb-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6cqw; margin-top: auto; }
+
+/* ---------- details spread ---------- */
+.cb-details { display: flex; flex-direction: column; gap: 2.6cqh; padding: 9cqh 7cqw 13cqh; direction: rtl; }
+.cb-head { display: flex; flex-direction: column; gap: 1cqh; }
+.cb-name-sm { font-size: 1.6em; }
+.cb-name-sm small { color: var(--muted); font-size: .6em; font-weight: 400; }
+.cb-thumb { display: block; flex: none; height: 26cqh; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cb-thumb img { width: 100%; height: 100%; object-fit: contain; transition: transform .2s; }
+.cb-thumb:hover img { transform: scale(1.03); }
+.cb-text { color: #3f3933; white-space: pre-line; }
+.cb-spec { display: flex; flex-direction: column; }
+.cb-row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: .2em 1em; padding-block: 1.6cqh; border-bottom: 1px solid var(--line); }
+.cb-row:first-child { border-top: 1px solid var(--line); }
+.cb-row b { color: var(--brass); font-weight: 500; }
+.cb-sizes { display: flex; flex-direction: column; gap: .15em; direction: rtl; }
+.cb-details.cb-left .cb-acts { margin-top: auto; }
+
+/* ---------- the open book, without the stacked page edges and without a white strip under the photo ---------- */
+.album .album-paper.album-magazine { box-shadow: 0 30px 60px -30px rgba(24, 23, 22, .45), 0 10px 22px -14px rgba(24, 23, 22, .22); background: #fff; }
+
+/* ---------- phone: one portrait page ---------- */
+.cb-phone { display: flex; flex-direction: column; font-size: 3.7cqw; }
+.cb-phone .cb-name { font-size: 2.05em; }
+.cb-topline { display: flex; align-items: baseline; justify-content: space-between; gap: 3cqw; }
+.cb-phone .cb-num { position: static; font-size: .85em; }
+.cb-phone-open .cb-phone-top { display: flex; height: 40%; flex-direction: column; gap: 1.6cqw; padding: 5cqw 6cqw 3.6cqw; }
+.cb-phone-open .cb-summary { -webkit-line-clamp: 3; line-clamp: 3; text-align: justify; text-align-last: start; }
+.cb-pdf-link { align-self: flex-start; margin-top: auto; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+.cb-phone-photo { position: relative; display: block; height: 60%; overflow: hidden; background: #2a2620; }
+.cb-phone-details { gap: 2.2cqw; padding: 5cqw 6cqw 5.5cqw; }
+.cb-phone-details .cb-name-sm { font-size: 1.75em; line-height: 1.15; }
+.cb-phone-details .cb-thumb { height: 15cqh; }
+.cb-phone .cb-row { grid-template-columns: 4.2em minmax(0, 1fr); padding-block: 1.6cqw; }
+.cb-phone .cb-row:first-child { border-top: 0; }
+.cb-block { display: flex; flex-direction: column; gap: .2em; }
+.cb-block b { color: var(--brass); font-weight: 500; }
+.cb-phone .cb-text { text-align: justify; text-align-last: start; }
+.cb-phone .cb-acts { gap: 2.2cqw; }
+.cb-phone .cb-btn { font-size: .92em; min-height: 2.6em; }
+.cb-phone.cb-more .cb-text { flex: 1; }
+
+/* ---------- the navigation row (CatalogTools): contents, arrows, go to page ---------- */
+.book-tools { flex-wrap: nowrap; }
+.book-arrows { display: flex; align-items: center; gap: 10px; margin-inline: auto; }
+.book-tools .book-arrow { width: 42px; height: 42px; padding: 0; justify-content: center; }
+.book-tools .book-arrow svg { width: 20px; height: 20px; }
+.book-tools .book-arrow:disabled { opacity: .35; cursor: default; }
+.book-at { min-width: 5.5em; text-align: center; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; direction: ltr; }
+.toc-list { width: max-content; max-width: min(620px, 92vw); }
+.toc-list ul { margin: 0; padding: 0; list-style: none; }
+.toc-list button { align-items: center; }
+.toc-name { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.toc-name b { font-weight: var(--fw-med, 500); }
+.toc-name span { color: var(--muted); }
+.toc-list .pn { flex: none; width: 6.8em; text-align: end; white-space: nowrap; }
+.toc-list button[aria-current="true"] { font-weight: inherit; background: var(--stone); }
+.toc-jump { padding: 12px 1.1em 20px; border-top: 1px solid var(--line); }
+.album[data-mobile="true"] .book-tools { justify-content: space-between; margin-bottom: 10px; }
+.album[data-mobile="true"] .book-arrows { margin-inline: 0; gap: 6px; }
+.album[data-mobile="true"] .book-tools .toc-list { inset-inline-start: 0; transform: none; width: min(92vw, 420px); }
+.album[data-mobile="true"] .toc-jump .jump { margin: 0; justify-content: flex-start; }
+.album[data-mobile="true"] .toc-jump .jump label { flex-basis: 100%; text-align: start; }
+.album[data-mobile="true"] .toc-jump .jump .jump-err { text-align: start; }
+@media (max-width: 360px) { .book-at { display: none; } }
+
+/* The page's own size for the units above: the container is the page-flip page (.sp-page), so a font size set on
+   .cb-page itself also follows the page (a container's own cq units would come from the whole book). */
+.sp-page:has(> .cb-page) { container-type: size; }
+.album-face.cb-page { container-type: normal; }
+.album-phone .album-face.cb-page { height: 100%; box-shadow: none; }
+
+/* Phone: the page fills the width (no dark frame around it), the text block takes the height it needs (name, three
+   lines of summary, the PDF link) and the photo the rest, about 60%. */
+.album .album-phone.album-phone-cb { padding: 0; border-radius: 4px; background: #fff; box-shadow: 0 24px 44px -26px rgba(24, 23, 22, .45), 0 0 0 1px rgba(24, 23, 22, .06); }
+.cb-phone { font-size: max(12.5px, 3.9cqw); }
+.cb-phone-open .cb-phone-top { height: auto; flex: none; gap: 2.2cqw; padding: 5.5cqw 6cqw 4.5cqw; }
+.cb-phone-open .cb-phone-top > * { flex: none; }
+.cb-phone-open .cb-pdf-link { margin-top: .4em; }
+.cb-phone-photo { flex: 1; height: auto; min-height: 0; }
+.cb-phone-details .cb-name-sm { font-size: 1.45em; }
+.cb-phone-details .cb-thumb { height: 12cqh; }
+.cb-phone-details { gap: 1.8cqw; }
+.cb-phone .cb-acts { margin-top: auto; padding-top: 1.5cqw; }
+.cb-phone { font-size: clamp(12.5px, 3.9cqw, 17px); }
+.toc-jump { border-top: 0; border-bottom: 1px solid var(--line); padding: 10px 1.1em 22px; }
+.album[data-mobile="true"] .book-tools .toc-list { width: min(calc(100vw - 32px), 420px); }
