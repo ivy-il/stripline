@@ -41,6 +41,9 @@ export type Product = {
   hero_image: string;
   /** The product page banner, when it should differ from the catalogue photo (`hero_image`). */
   banner_image?: string;
+  /** WordPress: "הצג בקטלוג הטכני" / "הצג בקטלוג האדריכלי המדפדף" (yes unless set to no). */
+  show_technical?: boolean;
+  show_book?: boolean;
   /** Where the ventilation sits in the banner photo, as a CSS object-position ("50% 20%"). Empty = the listed / centred position. */
   banner_focus?: string;
   /** More hero photos; they cross-fade after `hero_image`. */
