@@ -26,7 +26,7 @@ export default function ProductActions({ product, labels: t, open, onDone }: { p
   const installationDrawing = product.installation_drawing_image || product.drawing_image;
   const drawingEl = installationDrawing ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={installationDrawing} alt={`איור טכני ${product.code || product.name_he}`} className="w-full max-h-64 object-contain" />
+    <img src={installationDrawing} alt={`איור טכני ${product.name_he}`} className="w-full max-h-64 object-contain" />
   ) : (
     <p className="p-6 text-sm text-muted">{t.pp_install_empty}</p>
   );
@@ -56,14 +56,14 @@ export default function ProductActions({ product, labels: t, open, onDone }: { p
         }
       >
         <div className="rounded-lg border border-line bg-cream-2 p-4 text-center text-sm text-muted mb-4">
-          {product.code?.trim() ? <span dir="ltr" className="font-medium text-ink">{product.code}</span> : null}
+          <span className="font-medium text-ink">{product.name_he}</span>
           <p className="mt-1">{product.drawing_note || t.pp_modal_note}</p>
         </div>
         <div className="flex flex-col gap-4">
           {drawingImages.length ? drawingImages.map((src, index) => (
             <figure key={src} className="rounded-lg border border-line bg-white p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`שרטוט ${product.code || product.name_he}, איור ${index + 1}`} className="w-full max-h-[60vh] object-contain" />
+              <img src={src} alt={`שרטוט ${product.name_he}, איור ${index + 1}`} className="w-full max-h-[60vh] object-contain" />
               {drawingImages.length > 1 && <figcaption className="mt-2 text-center text-xs text-muted">{fill(t.pp_modal_figure, { n: index + 1, total: drawingImages.length })}</figcaption>}
             </figure>
           )) : drawingEl}
@@ -83,7 +83,7 @@ export default function ProductActions({ product, labels: t, open, onDone }: { p
         }
       >
         <div className="mb-5 rounded-lg border border-line bg-cream-2 px-4 py-3 text-center">
-          {product.code?.trim() ? <span className="font-medium" dir="ltr">{product.code}</span> : <span className="font-medium">{product.name_he}</span>}
+          <span className="font-medium">{product.name_he}</span>
           {product.installation_source?.trim() ? (
             <p className="mt-1 text-xs text-muted">{product.installation_source.trim()}</p>
           ) : null}

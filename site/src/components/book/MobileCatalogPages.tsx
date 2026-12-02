@@ -63,7 +63,6 @@ function ProductLeaf({ spread, pageNumber, footnote }: { spread: AlbumSpread; pa
         <p className="mt-[1cqw] line-clamp-2 leading-relaxed" style={{ fontSize: "2.7cqw", color: "#4A4742" }}>{spread.description}</p>
         <div className="mt-[2.4cqw] mb-[2.4cqw] grid min-h-0 flex-1 grid-cols-[2fr_3fr] gap-[3cqw] overflow-hidden border border-[#E4DED3] bg-white" style={{ padding: "2.2cqw" }}>
           <div className="flex min-h-0 min-w-0 flex-col overflow-hidden" style={{ fontSize: "2.3cqw", color: "#4A4742" }}>
-            <div dir="ltr" className="truncate text-right font-bold tracking-[0.12em]" style={{ fontSize: "3.4cqw", color: "#171717" }}>{spread.code}</div>
             <div className="font-semibold" style={{ fontSize: "2.4cqw", color: "#2B2926" }}>{spread.familyName}</div>
             {facts.map((group) => (
               <div key={group.title} className="mt-[1.2cqw]">

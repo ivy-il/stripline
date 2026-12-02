@@ -132,7 +132,7 @@ function ProductPage({ product, family, compact }: { product: Product; family: F
     >
       <div className="flex justify-between items-start text-[0.7em] text-muted">
         <span>{family.name_he}</span>
-        <span dir="ltr">{product.code}</span>
+        <span />
       </div>
       <div className="mt-[4%] h-[42%] bg-cream-2 rounded-md overflow-hidden flex items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -50,8 +50,8 @@ export default function ProjectsAccordion({ projects, disclosure }: { projects: 
                   {pr.productCodes.length > 0 && (
                     <ul className="flex flex-wrap gap-2" aria-label="מוצרים בפרויקט">
                       {pr.productCodes.map((p) => (
-                        <li key={p.slug} title={p.name} dir="ltr" className="pacc-code">
-                          {p.code}
+                        <li key={p.slug} className="pacc-code">
+                          {p.name}
                         </li>
                       ))}
                     </ul>

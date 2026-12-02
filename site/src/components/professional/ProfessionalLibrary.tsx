@@ -118,7 +118,6 @@ export default function ProfessionalLibrary({
                       <img src={p.image} alt="" loading="lazy" />
                     </span>
                     <span className="pro-names">
-                      <span className="pro-code" dir="ltr">{p.code}</span>
                       <span className="pro-name">{p.name}</span>
                       <span className="pro-name-en" dir="ltr">{p.nameEn}</span>
                     </span>

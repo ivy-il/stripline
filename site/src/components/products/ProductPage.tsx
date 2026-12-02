@@ -28,27 +28,29 @@ export default function ProductPage({ product, family, related, s }: { product: 
   const drawings = product.drawing_images?.length ? product.drawing_images : [product.drawing_image].filter(Boolean);
   const hasDrawing = productHasDrawing(product);
   const sheet = `/products/${product.slug}/sheet?download=1`;
-  const scene = product.hero_image || familyScene(family, s.default_scene);
-  // A wide screen shows only a band of the banner: keep the product in it (top / upper / low, else centred).
-  const focus = bannerFocus(scene);
+  // The banner can have its own photo and focal point (WordPress: "תמונת באנר" / "נקודת מיקוד"), apart from the
+  // catalogue photo, so the ventilation itself stays in the band a wide screen shows.
+  const scene = product.banner_image || product.hero_image || familyScene(family, s.default_scene);
+  const focusPoint = product.banner_focus?.trim();
+  // Without a focal point: the listed position of this photo (top / upper / low), else centred.
+  const focus = focusPoint ? undefined : bannerFocus(scene);
   // A product left out of the flip book (data/book-hidden.json) has no page there: no links into the book.
   const inBook = !isHiddenFromBook(product.slug);
   const waTitle = s.pp_wa_title.trim() || "מעוניינים במוצר הזה? יש לכם שאלה?";
   const waSub = s.pp_wa_sub.trim() || "צוות STRIPLINE זמין לכם בוואטסאפ";
+  const agents = s.solutions_agents.filter((a) => a.whatsapp);
   const productUrl = `https://stripline.co.il/products/${product.slug}`;
   const waMessage = fill(s.pp_whatsapp_msg, { product: productLabel(product), url: productUrl });
   const waText = encodeURIComponent(waMessage.includes(productUrl) ? waMessage : `${waMessage}\n${productUrl}`);
-  const code = product.code?.trim();
   // The products link as the site menu names it (products_title is the page's long heading).
   const productsLabel = s.nav_links?.find((l) => l.href === "/products")?.label || "מוצרים";
 
   return (
     <>
       <div data-section="product-hero" className="phero">
-        <img src={scene} alt="" className={focus ? `focus-${focus}` : undefined} />
+        <img src={scene} alt="" className={focus ? `focus-${focus}` : undefined} style={focusPoint ? { objectPosition: focusPoint } : undefined} />
         <div className="wrap">
           <h1>{product.name_he}</h1>
-          {code ? <p className="pp-code lat" dir="ltr">{code}</p> : null}
         </div>
       </div>
 
@@ -127,7 +129,7 @@ export default function ProductPage({ product, family, related, s }: { product: 
               <div className={`prod-draw-figs n${Math.min(drawings.length, 3)}`}>
                 {drawings.map((src, i) => (
                   <a key={src} href={src} target="_blank" rel="noopener" className="prod-draw-fig" aria-label={`פתיחת השרטוט ${i + 1} בגודל מלא`}>
-                    <img src={src} alt={`שרטוט ${code || product.name_he}${drawings.length > 1 ? `, איור ${i + 1}` : ""}`} loading="lazy" />
+                    <img src={src} alt={`שרטוט ${product.name_he}${drawings.length > 1 ? `, איור ${i + 1}` : ""}`} loading="lazy" />
                   </a>
                 ))}
               </div>
@@ -140,16 +142,31 @@ export default function ProductPage({ product, family, related, s }: { product: 
         {related.length > 0 && (
           <section className="prod-rel" aria-labelledby="rel-h">
             <div className="pp-prod-head"><h2 id="rel-h">{s.pp_related}{family?.name_he ?? ""}</h2></div>
-            <div className="pgrid">
+            {/* Related products: the photo and the name only, each linking to its own page. */}
+            <div className="pgrid pgrid-rel">
               {related.slice(0, 4).map((p) => (
-                <ProductCard key={p.slug} product={p} more={s.card_more} />
+                <ProductCard key={p.slug} product={p} more={s.card_more} compact />
               ))}
             </div>
           </section>
         )}
       </div>
 
-      <div data-section="product-cta" className="cta">
+      {/* Phones: the closing band is the sales agents' WhatsApp, two equal buttons (the contact band is desktop only). */}
+      {agents.length > 0 && (
+        <div data-section="product-agents" className="prod-agents">
+          <div className="wrap">
+            <p className="prod-agents-title">דברו עם סוכן המכירות</p>
+            <div className="prod-agents-btns">
+              {agents.map((a) => (
+                <a key={a.name} className="btn sand" href={`https://wa.me/${a.whatsapp}?text=${waText}`} target="_blank" rel="noopener"><WhatsAppIcon /> <span>וואטסאפ ל{a.name}</span></a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div data-section="product-cta" className="cta prod-cta-band">
         <div className="wrap">
           <h2><Rich text={s.pp_cta_title} /></h2>
           <div>

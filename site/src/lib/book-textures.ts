@@ -108,7 +108,7 @@ export async function createSpreadTextures(spread: BookSpread, index: number, to
     rc.direction = "ltr";
     rc.textAlign = "center";
     rc.font = `500 21px ${font}`;
-    rc.fillText(product.code || product.name, x + width / 2, y + height - 22, width);
+    rc.fillText(product.name, x + width / 2, y + height - 22, width);
     rc.direction = "rtl";
     rc.font = `400 17px ${font}`;
     rc.fillStyle = "#635e55";
@@ -210,11 +210,7 @@ export async function createAlbumTextures(spread: AlbumSpread, index: number, to
   lc.fillStyle = "#1b1917";
   lc.font = `500 50px ${font}`;
   for (const line of wrapLines(lc, spread.name, column, 2)) { lc.fillText(line, edge, y, column); y += 58; }
-  lc.direction = "ltr";
-  lc.fillStyle = "#a77940";
-  lc.font = `400 24px ${font}`;
-  lc.fillText(spread.code, edge, y - 12, column);
-  y += 44;
+  y += 32;  // the product code line was dropped (codes are internal only)
   lc.direction = "rtl";
   lc.fillStyle = "#5d564d";
   lc.font = `400 25px ${font}`;

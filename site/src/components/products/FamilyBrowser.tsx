@@ -34,19 +34,19 @@ export default function FamilyBrowser({
     window.history.replaceState(null, "", url);
   }, [q]);
 
-  const searchable = useMemo<SearchableProduct[]>(
-    () =>
-      products.map((p) => ({
-        slug: p.slug,
-        code: p.code,
-        name: p.name_he,
-        family: p.family,
-        familyName: "",
-        nameEn: p.name,
-        codes: p.codes,
-      })),
-    [products],
-  );
+  const searchable = useMemo<SearchableProduct[]>(() => {
+    const names = new Map(families.map((f) => [f.slug, f.name]));
+    return products.map((p) => ({
+      slug: p.slug,
+      code: p.code,
+      name: p.name_he,
+      family: p.family,
+      // Every family the product is in, so "דקור" finds the decor products by their family as well as by name.
+      familyName: (p.families?.length ? p.families : [p.family]).map((f) => names.get(f) ?? "").join(" "),
+      nameEn: p.name,
+      codes: p.codes,
+    }));
+  }, [products, families]);
   const bySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);
   const hits = useMemo(() => filterProducts(searchable, q), [q, searchable]);
   const hitProducts = hits?.map((h) => bySlug.get(h.slug)).filter((p): p is Product => Boolean(p)) ?? null;
@@ -97,8 +97,10 @@ export default function FamilyBrowser({
               <div className="tx">
                 <h2>{f.name}</h2>
                 <p>{f.text}</p>
+                {/* The action under the description; the arrow beside it shows on desktop only. */}
                 <span className="go">
-                  <Arrow size={22} />
+                  <span>למוצרים במשפחה</span>
+                  <Arrow size={18} />
                 </span>
               </div>
             </Link>

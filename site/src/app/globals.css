@@ -2,6 +2,7 @@
 @import "./design.css";
 @import "./site.css";
 @import "./album.css";
+@import "./rejects.css";
 
 /* Tailwind colour names used by the product modals and the PDF sheet, mapped onto the design's palette. */
 @theme inline {
