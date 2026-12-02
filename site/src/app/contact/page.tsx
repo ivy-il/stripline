@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import { Rich, lines } from "@/components/design/Rich";
+import { WhatsAppIcon } from "@/components/design/Arrow";
 import { formLabels } from "@/lib/product-labels";
 import { getSettings } from "@/lib/wp";
 
@@ -18,6 +19,17 @@ export default async function ContactPage() {
         {s.contact_image && <img src={s.contact_image} alt="" />}
         <div className="wrap"><h1>{s.contact_title}</h1></div>
       </div>
+      {/* Section 9: the two sales agents at the top of the page, before the form. */}
+      {s.solutions_agents.some((a) => a.whatsapp) && (
+        <div data-section="contact-agents" className="wrap ct-agents">
+          <p>{s.projects_agents_text}</p>
+          <div className="ct-agents-btns">
+            {s.solutions_agents.filter((a) => a.whatsapp).map((a) => (
+              <a key={a.name} className="btn sand" href={`https://wa.me/${a.whatsapp}`} target="_blank" rel="noopener"><WhatsAppIcon /> <span>וואטסאפ ל{a.name}</span></a>
+            ))}
+          </div>
+        </div>
+      )}
       <div data-section="contact-main" className="wrap">
         <div className="ct">
           <div className="ct-l bleed-start">

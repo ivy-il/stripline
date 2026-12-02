@@ -37,6 +37,7 @@ export default async function ProjectPage({ params }: Params) {
         <div className="wrap">
           <Link className="arrow back" href="/projects"><Arrow className="flip" /> {s.project_back}</Link>
           <h1>{project.title}</h1>
+          {used.length > 0 && <a className="arrow pp-to-prods" href="#pp-products">למוצרים בפרויקט <Arrow /></a>}
         </div>
       </div>
       <div data-section="project-body" className="wrap">
@@ -53,7 +54,7 @@ export default async function ProjectPage({ params }: Params) {
             <p>{project.description_he}</p>
           </div>
           <div className="pp-gallery bleed-end">
-            <img src={second} alt={`${project.title}, תמונה ${photos.length > 1 ? 2 : 1}`} />
+            <img loading="lazy" src={second} alt={`${project.title}, תמונה ${photos.length > 1 ? 2 : 1}`} />
           </div>
         </div>
 
@@ -66,7 +67,7 @@ export default async function ProjectPage({ params }: Params) {
         {used.length > 0 && (
           <>
             <div className="pp-prod-head"><h2>{s.project_products_label}</h2></div>
-            <div className="pp-prods">
+            <div className="pp-prods" id="pp-products">
               {used.map((p) => (
                 <article key={p.slug}>
                   <Link href={`/products/${p.slug}`} className="pp-prod">

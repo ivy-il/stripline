@@ -11,7 +11,7 @@ export default function Footer({ settings }: { settings: Settings }) {
         </div>
         <Link href="/" className="logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={settings.logo_dark} alt={`${settings.site_name} ${settings.site_tagline}`} />
+          <img loading="lazy" src={settings.logo_dark} alt={`${settings.site_name} ${settings.site_tagline}`} />
         </Link>
         <nav aria-label="קישורים משפטיים">
           {settings.footer_links.map((l) => <Link key={l.href + l.label} href={l.href}>{l.label}</Link>)}

@@ -90,9 +90,9 @@ export default function FamilyBrowser({
               href={`/products/family/${f.slug}`}
               aria-label={`${f.name}, לכל המוצרים במשפחה`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <div className="ph">
-                <img src={f.image} alt="" className={backdropClass(f.image)} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.image} alt="" loading="lazy" className={backdropClass(f.image)} />
               </div>
               <div className="tx">
                 <h2>{f.name}</h2>

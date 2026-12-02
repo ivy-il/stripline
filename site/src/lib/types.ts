@@ -117,6 +117,7 @@ export type Settings = CmsSettings & {
   projects_empty: string;
   projects_cta_title: string;
   projects_cta_text: string;
+  projects_agents_text: string;
   project_story_label: string;
   project_products_label: string;
   project_next_label: string;

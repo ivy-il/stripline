@@ -78,7 +78,7 @@ export default async function HomePage() {
 
       <section data-section="home-air-cta" className="air-cta" aria-labelledby="air-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {s.air_image && <div className="ph"><img src={s.air_image} alt="" /></div>}
+        {s.air_image && <div className="ph"><img src={s.air_image} alt="" loading="lazy" /></div>}
         <div className="wrap">
           <div className="t">
             <h2 id="air-h"><Rich text={s.solutions_closing_title} /></h2>
