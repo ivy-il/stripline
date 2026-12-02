@@ -6,7 +6,15 @@ add_action('add_meta_boxes', function () {
     add_meta_box('sl_project_fields', 'פרטי הפרויקט', 'stripline_render_project_box', 'sl_project', 'normal', 'high');
 });
 
-function stripline_render_product_box($post) { stripline_render_fields($post, stripline_product_fields(), 'sl_product'); }
+function stripline_render_product_box($post) {
+    echo '<div class="sl-guide"><strong>איפה מעדכנים:</strong> '
+        . '<b>דף המוצר להורדה (PDF)</b> נוצר אוטומטית באתר מהשדות בעמוד זה (שם, תיאורים, מידות, גימור, שרטוט). '
+        . '<b>השרטוט</b>: „שרטוט טכני” ו„שרטוטים נוספים”. '
+        . '<b>הוראות ההתקנה</b>: „הוראות התקנה”, „הוראות התקנה PDF” ו„שרטוט התקנה”. '
+        . '<b>הבאנר</b>: „תמונת באנר” ו„נקודת מיקוד”. '
+        . 'מק״ט אינו חובה: אפשר לפרסם ולעדכן מוצר בלעדיו. אחרי „עדכון” האתר מתעדכן תוך שניות.</div>';
+    stripline_render_fields($post, stripline_product_fields(), 'sl_product');
+}
 function stripline_render_project_box($post) { stripline_render_fields($post, stripline_project_fields(), 'sl_project'); }
 
 /** Field types picked from the media library (uploaded there), never typed as a URL. */
@@ -43,13 +51,21 @@ function stripline_media_control(string $type, string $name, string $value, stri
 function stripline_products_control(string $name, string $value): string {
     $chosen = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $value)));
     $products = get_posts(['post_type' => 'sl_product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
-    $h = '<input type="hidden" name="' . esc_attr($name) . '[]" value=""><div class="sl-products">';
+    // A search box above the list filters it as you type (part of a name, Hebrew or English, the internal code, any
+    // way of writing the geresh). Hidden products keep their ticks, so a search never drops a choice.
+    $h = '<input type="hidden" name="' . esc_attr($name) . '[]" value="">'
+        . '<input type="search" class="sl-products-search regular-text" placeholder="חיפוש מוצר לפי שם או מילת מפתח…" aria-label="חיפוש מוצר"> '
+        . '<span class="sl-products-count"></span>'
+        . '<div class="sl-products">';
     foreach ($products as $p) {
         $code = get_post_meta($p->ID, 'code', true);
-        $h .= '<label><input type="checkbox" name="' . esc_attr($name) . '[]" value="' . esc_attr($p->post_name) . '"' . checked(in_array($p->post_name, $chosen, true), true, false) . '> '
-            . esc_html($p->post_title) . ($code ? ' <span dir="ltr">(' . esc_html($code) . ')</span>' : '') . '</label>';
+        $he = get_post_meta($p->ID, 'name_he', true);
+        $en = get_post_meta($p->ID, 'name', true);
+        $find = stripline_search_norm(implode(' ', [$p->post_title, $he, $en, $code]));
+        $h .= '<label data-find="' . esc_attr($find) . '"><input type="checkbox" name="' . esc_attr($name) . '[]" value="' . esc_attr($p->post_name) . '"' . checked(in_array($p->post_name, $chosen, true), true, false) . '> '
+            . esc_html($he ?: $p->post_title) . ($code ? ' <span dir="ltr">(' . esc_html($code) . ')</span>' : '') . '</label>';
     }
-    return $h . '</div>';
+    return $h . '</div><p class="sl-products-empty" hidden>לא נמצאו מוצרים התואמים לחיפוש</p>';
 }
 
 function stripline_render_fields($post, array $fields, string $nonce) {
@@ -70,6 +86,12 @@ function stripline_render_fields($post, array $fields, string $nonce) {
                 break;
             case 'check':
                 echo '<input type="checkbox" id="' . $id . '" name="' . $key . '" value="1"' . checked($raw, '1', false) . '> כן';
+                break;
+            case 'toggle':
+                // Yes unless set to no (also for a new product and for products saved before the switch existed).
+                $on = $raw !== '0';
+                echo '<label><input type="radio" name="' . $key . '" value="1"' . checked($on, true, false) . '> כן</label> &nbsp; '
+                    . '<label><input type="radio" name="' . $key . '" value="0"' . checked($on, false, false) . '> לא</label>';
                 break;
             case 'products':
                 echo stripline_products_control($key, $raw);
@@ -98,6 +120,10 @@ add_action('save_post', function ($post_id, $post) {
     foreach ($map[$post->post_type] as $key => $def) {
         if ($def['type'] === 'check') {
             update_post_meta($post_id, $key, isset($_POST[$key]) ? '1' : '0');
+            continue;
+        }
+        if ($def['type'] === 'toggle') {
+            update_post_meta($post_id, $key, (isset($_POST[$key]) && $_POST[$key] === '0') ? '0' : '1');
             continue;
         }
         if (!isset($_POST[$key])) continue;
@@ -203,6 +229,25 @@ jQuery(function($){
   });
   $(document).on('input', '.sl-media-name', function(){ saveList($(this).closest('.sl-media')); });
 
+  // Projects: the products search above "מוצרים בפרויקט". Ticks stay as they are, also on hidden rows.
+  var QUOTES = /[\u05F3\u05F4'"\u2018\u2019\u201A\u201B\u201C\u201D\u201E`\u00B4]/g;
+  function norm(s){ return $.trim(String(s || '').replace(QUOTES, '').toLowerCase().replace(/\s+/g, ' ')); }
+  function filterProducts(input){
+    var words = norm(input.val()).split(' ').filter(Boolean), list = input.nextAll('.sl-products').first(), shown = 0;
+    list.find('label').each(function(){
+      var hay = String($(this).attr('data-find') || ''), ok = words.every(function(w){ return hay.indexOf(w) !== -1; });
+      $(this).toggle(ok);
+      if (ok) shown++;
+    });
+    list.nextAll('.sl-products-empty').first().prop('hidden', shown > 0);
+    var picked = list.find('input:checked').length;
+    input.nextAll('.sl-products-count').first().text(words.length ? shown + ' תוצאות · ' + picked + ' מסומנים' : picked + ' מסומנים');
+  }
+  $('.sl-products-search').each(function(){ filterProducts($(this)); });
+  $(document).on('input search', '.sl-products-search', function(){ filterProducts($(this)); });
+  $(document).on('change', '.sl-products input[type=checkbox]', function(){ filterProducts($(this).closest('.sl-products').prevAll('.sl-products-search').first()); });
+  $(document).on('keydown', '.sl-products-search', function(e){ if (e.key === 'Enter') e.preventDefault(); });
+
   // "Add family" posts by AJAX and keeps the form: empty its pickers for the next one.
   $(document).ajaxSuccess(function(e, xhr, opts){
     if (opts && typeof opts.data === 'string' && opts.data.indexOf('action=add-tag') !== -1) {
@@ -219,7 +264,10 @@ JS
         '.sl-media-list{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px;padding:0} .sl-media-item{position:relative;margin:0;padding:4px;border:1px solid #dcdcde;border-radius:4px;background:#fff;cursor:move}',
         '.sl-media-item img{display:block;width:130px;height:90px;object-fit:cover;border-radius:3px;cursor:pointer} .sl-media-logos .sl-media-item img{object-fit:contain;background:#f6f7f7}',
         '.sl-media-name{display:block;width:130px;margin-top:4px} .sl-media-remove{position:absolute;top:-8px;left:-8px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:#d63638;color:#fff;font-size:15px;line-height:22px;cursor:pointer}',
-        '.sl-products{max-height:220px;overflow:auto;padding:8px;border:1px solid #dcdcde;border-radius:4px;columns:3 220px} .sl-products label{display:block;padding:2px 0;break-inside:avoid}',
+        '.sl-products{max-height:260px;overflow:auto;margin-top:8px;padding:8px;border:1px solid #dcdcde;border-radius:4px;columns:3 220px} .sl-products label{display:block;padding:2px 0;break-inside:avoid}',
+        '.sl-products-count{color:#646970} .sl-products-empty{margin:8px 0 0;color:#b32d2e}',
+        '.sl-guide{margin:8px 0 4px;padding:10px 12px;border-inline-start:4px solid #72aee6;background:#f0f6fc;line-height:1.7}',
+        '.sl-type-toggle label{margin-inline-end:6px}',
     ]));
 });
 

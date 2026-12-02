@@ -116,3 +116,7 @@
 @media (max-width: 767px) {
   .doc-body p, .doc-body li { text-align: justify; text-align-last: start; }
 }
+
+/* Section 14: a product photo on a white or grey backdrop melts into the light card, also for a new product
+   (until now only the photos listed in data/grey-backdrop.json did), so no grey box shows around it. */
+.pc .ph img, .cb-thumb img, .pgrid .pc img { mix-blend-mode: darken; }

@@ -4,12 +4,15 @@ import { iconKey, isUsageLine, productFeatureItems, productFeatures, productHasD
 import { srcSetFor, type MediaSizes } from "./media-sizes";
 import bookHidden from "@/data/book-hidden.json";
 
-/** Products left out of the flip book only (data/book-hidden.json); they stay on the rest of the site. */
+/**
+ * Products left out of the flip book only; they stay on the rest of the site. WordPress decides it (the switch
+ * "הצג בקטלוג האדריכלי המדפדף"); data/book-hidden.json is for the seed data only, without WordPress.
+ */
 const HIDDEN = new Set<string>(bookHidden.slugs);
 
 /** Left out of the flip book: such a product has no page in the book to link to. */
-export function isHiddenFromBook(slug: string): boolean {
-  return HIDDEN.has(slug);
+export function isHiddenFromBook(product: Pick<Product, "slug" | "show_book">): boolean {
+  return product.show_book === undefined ? HIDDEN.has(product.slug) : !product.show_book;
 }
 
 /** One open spread of the flip book: an atmosphere photo facing the product's page. */
@@ -45,7 +48,7 @@ export type AlbumSpread = {
 
 export function buildAlbumSpreads(settings: Settings, families: Family[], products: Product[], media?: MediaSizes): AlbumSpread[] {
   return families.flatMap((family) =>
-    products.filter((p) => p.family === family.slug && !HIDDEN.has(p.slug)).map((p) => withSrcSets({
+    products.filter((p) => p.family === family.slug && !isHiddenFromBook(p)).map((p) => withSrcSets({
       slug: p.slug,
       code: p.code,
       name: p.name_he,

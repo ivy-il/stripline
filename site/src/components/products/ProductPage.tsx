@@ -34,8 +34,8 @@ export default function ProductPage({ product, family, related, s }: { product: 
   const focusPoint = product.banner_focus?.trim();
   // Without a focal point: the listed position of this photo (top / upper / low), else centred.
   const focus = focusPoint ? undefined : bannerFocus(scene);
-  // A product left out of the flip book (data/book-hidden.json) has no page there: no links into the book.
-  const inBook = !isHiddenFromBook(product.slug);
+  // A product left out of the flip book (WordPress: "הצג בקטלוג האדריכלי המדפדף") has no page there: no links into it.
+  const inBook = !isHiddenFromBook(product);
   const waTitle = s.pp_wa_title.trim() || "מעוניינים במוצר הזה? יש לכם שאלה?";
   const waSub = s.pp_wa_sub.trim() || "צוות STRIPLINE זמין לכם בוואטסאפ";
   const agents = s.solutions_agents.filter((a) => a.whatsapp);

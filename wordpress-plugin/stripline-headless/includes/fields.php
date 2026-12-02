@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) exit;
 
 function stripline_product_fields(): array {
     return [
-        'code'              => ['label' => 'מק״ט (אנגלית, למשל DD, DD1)', 'type' => 'text', 'dir' => 'ltr'],
+        'code'              => ['label' => 'מק״ט / קוד פנימי (לא חובה; לא מוצג באתר, משמש לחיפוש בניהול)', 'type' => 'text', 'dir' => 'ltr'],
         'name'              => ['label' => 'שם המוצר באנגלית (EILAT)', 'type' => 'text', 'dir' => 'ltr'],
         'name_he'           => ['label' => 'שם המוצר בעברית', 'type' => 'text'],
         'subtitle_he'       => ['label' => 'כותרת משנה (גריל פליטת אוויר)', 'type' => 'text'],
@@ -23,7 +23,9 @@ function stripline_product_fields(): array {
         'heights'           => ['label' => 'גבהים זמינים (מ״מ, שורה לכל ערך)', 'type' => 'lines', 'dir' => 'ltr'],
         'install_he'        => ['label' => 'הוראות התקנה – כותרת ואחריה שורות עם "- " (ראו דוגמה)', 'type' => 'install'],
         'image'             => ['label' => 'תמונת מוצר (על רקע בהיר)', 'type' => 'image'],
-        'hero_image'        => ['label' => 'תמונת אווירה לעמוד המוצר (אופציונלי)', 'type' => 'image'],
+        'hero_image'        => ['label' => 'תמונת אווירה (בספר המדפדף ובעמוד המוצר, אופציונלי)', 'type' => 'image'],
+        'banner_image'      => ['label' => 'תמונת באנר לראש עמוד המוצר (רחבה, אופציונלי; ריק = תמונת האווירה)', 'type' => 'image'],
+        'banner_focus'      => ['label' => 'נקודת מיקוד בבאנר: אחוז לרוחב ואחוז לגובה, למשל 50% 30% (ריק = מרכז). כך פתח האוורור נשאר גלוי במחשב ובנייד', 'type' => 'text', 'dir' => 'ltr'],
         'gallery'           => ['label' => 'גלריית תמונות נוספות (גררו לשינוי הסדר)', 'type' => 'gallery'],
         'drawing_image'     => ['label' => 'שרטוט טכני (תמונה, אופציונלי)', 'type' => 'image'],
         'drawing_images'    => ['label' => 'שרטוטים נוספים (גררו לשינוי הסדר)', 'type' => 'gallery'],
@@ -34,9 +36,11 @@ function stripline_product_fields(): array {
         'installation_drawing_image' => ['label' => 'שרטוט התקנה (תמונה)', 'type' => 'image'],
         'installation_source'        => ['label' => 'מקור הוראות ההתקנה (טכני, לא לשנות)', 'type' => 'text', 'dir' => 'ltr'],
         'dwg_url'           => ['label' => 'קובץ DWG', 'type' => 'file'],
-        'pdf_url'           => ['label' => 'דף קטלוג טכני PDF', 'type' => 'file'],
+        'pdf_url'           => ['label' => 'דף מהקטלוג הטכני המודפס PDF (אופציונלי; דף המוצר להורדה באתר נוצר אוטומטית מהשדות בעמוד זה)', 'type' => 'file'],
         'catalog_pages'     => ['label' => 'עמודי קטלוג (למשל 7-8)', 'type' => 'text', 'dir' => 'ltr'],
         'featured'          => ['label' => 'להציג בעמוד הבית', 'type' => 'check'],
+        'show_technical'    => ['label' => 'הצג בקטלוג הטכני (רשימת המוצרים בספרייה המקצועית)', 'type' => 'toggle'],
+        'show_book'         => ['label' => 'הצג בקטלוג האדריכלי המדפדף (דף הבית ועמוד הקטלוג)', 'type' => 'toggle'],
         'description_en'    => ['label' => 'Description (EN)', 'type' => 'textarea', 'dir' => 'ltr'],
         'application_en'    => ['label' => 'Application (EN)', 'type' => 'text', 'dir' => 'ltr'],
         'characteristics_en'=> ['label' => 'Characteristics (EN, one per line)', 'type' => 'lines', 'dir' => 'ltr'],
@@ -361,6 +365,9 @@ function stripline_field_out(array $def, $raw) {
             return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $raw)), 'strlen'));
         case 'check':
             return (bool) $raw;
+        case 'toggle':
+            // Yes unless set to no: products saved before the switch existed stay in the catalogues.
+            return (string) $raw !== '0';
         case 'json':
             $v = json_decode((string) $raw, true);
             return is_array($v) ? $v : null;

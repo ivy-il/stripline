@@ -14,7 +14,7 @@ export default async function ProfessionalPage() {
       slug: f.slug,
       name: f.name_he,
       products: products
-        .filter((p) => p.family === f.slug)
+        .filter((p) => p.family === f.slug && p.show_technical !== false)
         .map((p) => ({
           slug: p.slug,
           code: p.code,
