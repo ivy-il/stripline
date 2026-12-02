@@ -94,15 +94,15 @@ export function productSizes(p: Product): string[] {
   return out;
 }
 
-/** Name for WhatsApp / CTAs: include מק״ט in parentheses only when it exists. */
+/** Name for WhatsApp / CTAs. */
 export function productLabel(product: Product): string {
-  const code = product.code?.trim();
-  return code ? `${product.name_he} (${code})` : product.name_he;
+  // Customers see the product's name only; internal codes (מק״ט) are never shown or sent (rejects doc, section 10).
+  return product.name_he;
 }
 
-/** Value passed to /contact?product= — code when present, otherwise the Hebrew name. */
+/** Value passed to /contact?product=: the product's Hebrew name (shown on the form and in the enquiry). */
 export function productContactRef(product: Product): string {
-  return product.code?.trim() || product.name_he;
+  return product.name_he;
 }
 
 /**

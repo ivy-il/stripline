@@ -41,10 +41,11 @@ export default async function ProjectPage({ params }: Params) {
       </div>
       <div data-section="project-body" className="wrap">
         <dl className="facts">
-          <div><dt>{s.project_fact_type}</dt><dd>{project.type}</dd></div>
-          <div><dt>{s.project_fact_location}</dt><dd>{project.location}</dd></div>
-          <div><dt>{s.project_fact_year}</dt><dd>{project.year}</dd></div>
-          <div><dt>{s.project_fact_products}</dt><dd className="lat">{used.map((p) => p.code).join(" · ")}</dd></div>
+          {/* Only the details that were filled in; the products by name, the separator only between two names. */}
+          {project.type?.trim() ? <div><dt>{s.project_fact_type}</dt><dd>{project.type}</dd></div> : null}
+          {project.location?.trim() ? <div><dt>{s.project_fact_location}</dt><dd>{project.location}</dd></div> : null}
+          {project.year?.trim() ? <div><dt>{s.project_fact_year}</dt><dd>{project.year}</dd></div> : null}
+          {used.length > 0 ? <div><dt>{s.project_fact_products}</dt><dd className="pp-fact-names">{used.map((p) => p.name_he).filter(Boolean).join(" · ")}</dd></div> : null}
         </dl>
         <div className="pp-split">
           <div className="solution">
@@ -72,7 +73,6 @@ export default async function ProjectPage({ params }: Params) {
                     <div className="ph"><img src={productImage(p)} alt="" loading="lazy" /></div>
                     <h3>{p.name_he}</h3>
                     <span className="famname">{familyName(p.family)}</span>
-                    <span className="lat code">{p.code}</span>
                     <p>{p.short_he}</p>
                   </Link>
                 </article>

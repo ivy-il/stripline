@@ -1,0 +1,65 @@
+/* Fixes from the client's rejects document (December 2026). Loaded last, so these rules win over design.css /
+   site.css / album.css. Each block names the document's section. */
+
+/* ---------- 1. Family cards (products page): no column kept for the arrow ---------- */
+.tile .tx{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.tile p{max-width:none;text-align:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.tile .go{grid-column:auto;grid-row:auto;width:auto;height:auto;border:0;border-radius:0;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:4px;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:var(--fw-med);color:var(--ink);background:none}
+.tile:hover .go{background:none;color:var(--brass);border-color:transparent}
+.tile .go svg{transition:transform .25s ease}
+.tile:hover .go svg{transform:translateX(-5px)}
+
+/* ---------- 2. Product cards: name, up to three summary lines (always three lines tall), then "read more" ---------- */
+.pc{gap:6px}
+.pc .pc-sum{text-align:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:calc(3em * var(--lh-small))}
+.pc .pc-more{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:auto;padding-top:4px;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:var(--fw-med);color:var(--ink)}
+.pc .pc-more svg{transition:transform .25s ease}
+.pc:hover .pc-more{color:var(--brass)}
+.pc:hover .pc-more svg{transform:translateX(-5px)}
+/* the hover bar on the photo keeps only the PDF download, a separate action from opening the product */
+@media (hover:hover) and (min-width:901px){
+  .pc-acts{inset-inline:auto 0;border-inline-end:1px solid var(--line);background:rgba(247,244,239,.96)}
+  .pc-acts .pdf{border-inline-start:0}
+}
+
+/* ---------- mobile: arrows off, equal side margins, body paragraphs justified (sections 1, 2, 11) ---------- */
+@media (max-width:600px){
+  .tile .go svg,.pc .pc-more svg{display:none}
+  .tile .tx{padding-inline:0}
+  .pc,.pc:nth-child(odd),.pc:nth-child(even){padding-inline:10px}
+}
+/* Phones: one product per row, so the justified three-line summary has a readable measure (two narrow columns
+   left wide gaps between words). The card keeps equal inner margins on both sides. */
+@media (max-width:480px){
+  .pgrid{grid-template-columns:1fr}
+  .pc,.pc:nth-child(odd),.pc:nth-child(even),.pc:nth-child(4n+1){border-inline-start:0;padding-inline:0}
+  .pgrid-rel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pgrid-rel .pc:nth-child(even){border-inline-start:1px solid var(--line);padding-inline-start:10px}
+  .pgrid-rel .pc:nth-child(odd){padding-inline-end:10px}
+}
+@media (max-width:600px){
+  .tile p,.pc .pc-sum{text-align:justify;text-align-last:start}
+}
+/* Body paragraphs across the site are justified on phones (section 2); the last line stays on the right edge.
+   Centred lines (titles, captions, the summary statement) are left as they are. */
+@media (max-width:600px){
+  .fam-lead,.prod-lead,.prod-feat li,.prod-draw-head p,.solution p,.pp-split p,.proj p,.cta p,
+  .sol .sx p,.sol-intro p,.air-cta p,.ab-intro .l p,.ab-split p,.band p,.with .t p,.how p,
+  .doc-body p,.doc-body li,.pj p,.ct-l .lead{text-align:justify;text-align-last:start;hyphens:none}
+}
+
+/* ---------- 3. Product page ---------- */
+/* related products ("עוד ב…"): photo and name only */
+.pc-compact{padding-bottom:20px}
+.pc-noimg{justify-content:flex-start}
+/* closing band: the sales agents on phones, the contact band on wider screens */
+.prod-agents{display:none}
+@media (max-width:600px){
+  .prod-cta-band{display:none}
+  .prod-ask{display:none}  /* the same two buttons close the page on phones; not shown twice */
+  .prod-agents{display:block;background:var(--earth);color:var(--earth-ink)}
+  .prod-agents .wrap{display:flex;flex-direction:column;gap:16px;padding-block:var(--sp-block)}
+  .prod-agents-title{font-size:var(--fs-subtitle);line-height:var(--lh-subtitle);font-weight:var(--fw-med)}
+  .prod-agents-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .prod-agents-btns .btn{justify-content:center;padding-inline:.9em;gap:8px}
+}

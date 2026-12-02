@@ -39,6 +39,10 @@ export type Product = {
   catalog_pages: [number, number];
   image: string;
   hero_image: string;
+  /** The product page banner, when it should differ from the catalogue photo (`hero_image`). */
+  banner_image?: string;
+  /** Where the ventilation sits in the banner photo, as a CSS object-position ("50% 20%"). Empty = the listed / centred position. */
+  banner_focus?: string;
   /** More hero photos; they cross-fade after `hero_image`. */
   hero_slides: string[];
   /** Extra product angles from WP; main `image` stays first in the viewer. */

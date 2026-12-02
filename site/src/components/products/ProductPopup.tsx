@@ -85,7 +85,6 @@ function PopupBody({ product: p, scene, icons, t }: { product: Product; scene: s
   const accessories = productAccessories(p);
   const usage = productUsage(p);
   const sheet = `/products/${p.slug}/sheet?download=1`;
-  const code = p.code?.trim();
   const [zoom, setZoom] = useState(false);
 
   useEffect(() => {
@@ -101,12 +100,7 @@ function PopupBody({ product: p, scene, icons, t }: { product: Product; scene: s
         <header className="ppop-head">
           <div>
             <h2>{p.name_he}</h2>
-            {(p.subtitle_he || code) && (
-              <p className="ppop-code">
-                {p.subtitle_he ? <span>{p.subtitle_he} </span> : null}
-                {code ? <bdi dir="ltr">{code}</bdi> : null}
-              </p>
-            )}
+            {p.subtitle_he ? <p className="ppop-code"><span>{p.subtitle_he}</span></p> : null}
           </div>
           <button type="button" className="ppop-thumb" onClick={() => setZoom(true)} aria-label="הגדלת התמונה">
             <img src={p.image} alt={p.name_he} />

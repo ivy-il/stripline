@@ -361,10 +361,10 @@
     }
   ],
   "products_image": "/n/n-office.webp",
-  "products_search": "חיפוש מוצר לפי שם או מק״ט",
+  "products_search": "חיפוש לפי שם מוצר או מילת מפתח",
   "products_none": "לא נמצאו מוצרים",
   "products_more": "ועוד {n} מוצרים",
-  "card_more": "לפרטי המוצר",
+  "card_more": "קראו עוד",
   "pp_sizes": "מידות",
   "pp_length": "אורך (L):",
   "pp_height": "גובה (H):",

@@ -10,47 +10,64 @@ export type SearchableProduct = {
   image?: string;
 };
 
-/** Collapse spaces, punctuation and Hebrew quotes so מק״ט / names match forgivingly. */
+/**
+ * Every apostrophe / geresh / gershayim form a visitor may type: Hebrew geresh ׳ and gershayim ״, the straight
+ * ' and ", the curly ‘ ’ “ ” (phones type these), the backtick and the acute accent. "ג׳ט", "ג'ט", "ג’ט" and "גט"
+ * all become "גט".
+ */
+const QUOTES = /[׳״'"‘’‚‛“”„`´]/g;
+
+/** Collapse spaces, punctuation and every quote form so names (and internal codes) match forgivingly. */
 export function normalizeQuery(s: string): string {
-  return (s || "").toLowerCase().replace(/[\s\-–_/.,׳'״"]+/g, "");
+  return (s || "").toLowerCase().replace(QUOTES, "").replace(/[\s\-–—_/.,|()]+/g, "");
 }
 
-export function productMatches(product: SearchableProduct, needle: string): boolean {
-  if (!needle) return false;
-  const fields = [
-    product.code,
-    product.name,
-    product.nameEn,
-    ...(product.codes ?? []),
-  ];
-  return fields.some((field) => field && normalizeQuery(field).includes(needle));
+/** The query's words, each normalized; "מפזר ג'ט" → ["מפזר", "גט"]. */
+function queryWords(query: string): string[] {
+  return (query || "").toLowerCase().replace(QUOTES, "").split(/[\s\-–—_/.,|()]+/).map(normalizeQuery).filter(Boolean);
 }
 
-/** Higher = better. Exact מק״ט beats a looser name hit. */
-function matchScore(product: SearchableProduct, needle: string): number {
-  const code = normalizeQuery(product.code);
-  if (code && code === needle) return 100;
-  const codes = (product.codes ?? []).map(normalizeQuery).filter(Boolean);
-  if (codes.some((c) => c === needle)) return 90;
-  if (code && (code.startsWith(needle) || needle.startsWith(code))) return 60;
-  if (codes.some((c) => c.startsWith(needle) || needle.startsWith(c))) return 50;
+/** One searchable string per product: name (Hebrew + English), family, and the internal codes (never shown). */
+function haystack(product: SearchableProduct): string {
+  return [product.name, product.nameEn, product.familyName, product.code, ...(product.codes ?? [])]
+    .filter(Boolean)
+    .map((s) => normalizeQuery(s as string))
+    .join("|");
+}
+
+/** Every word of the query appears somewhere in the product's name, family or internal code, in any order. */
+export function productMatches(product: SearchableProduct, words: string[] | string): boolean {
+  const list = typeof words === "string" ? queryWords(words) : words;
+  if (!list.length) return false;
+  const hay = haystack(product);
+  return list.every((w) => hay.includes(w));
+}
+
+/** Higher = better: the whole name, then a name that starts with the query, then a name hit, then the rest. */
+function matchScore(product: SearchableProduct, needle: string, words: string[]): number {
   const name = normalizeQuery(product.name);
   const nameEn = normalizeQuery(product.nameEn || "");
-  if (name === needle || nameEn === needle) return 40;
-  if (name.startsWith(needle) || nameEn.startsWith(needle)) return 20;
+  const code = normalizeQuery(product.code);
+  if (code && code === needle) return 100;
+  if ((product.codes ?? []).some((c) => normalizeQuery(c) === needle)) return 90;
+  if (name === needle || nameEn === needle) return 80;
+  if (name.startsWith(needle) || nameEn.startsWith(needle)) return 60;
+  if (name.includes(needle)) return 40;
+  if (words.every((w) => name.includes(w))) return 30;
   return 0;
 }
 
 /**
  * Empty / whitespace query → `null` (caller shows the idle UI).
- * Otherwise matching products, exact מק״ט first.
+ * Otherwise the matching products, best match first, then in catalogue order.
  */
 export function filterProducts<T extends SearchableProduct>(products: T[], query: string): T[] | null {
   const needle = normalizeQuery(query);
-  if (!needle) return null;
+  const words = queryWords(query);
+  if (!needle || !words.length) return null;
   return products
-    .map((p, index) => ({ p, index, score: matchScore(p, needle) }))
-    .filter(({ p }) => productMatches(p, needle))
+    .map((p, index) => ({ p, index, score: matchScore(p, needle, words) }))
+    .filter(({ p }) => productMatches(p, words))
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map(({ p }) => p);
 }

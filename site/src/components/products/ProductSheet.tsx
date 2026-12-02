@@ -200,17 +200,12 @@ export default function ProductSheet({
         {/* hero */}
         <div data-sheet-block dir="ltr" style={{ display: "grid", gridTemplateColumns: "1fr 1.1fr", gap: 20, marginTop: 22 }}>
           <div dir="rtl">
-            {product.code?.trim() ? (
-              <div dir="ltr" style={{ fontSize: 36, fontWeight: 500, letterSpacing: "0.04em", lineHeight: 1.1, textAlign: "right" }}>{product.code}</div>
-            ) : (
-              <div style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.15, textAlign: "right" }}>{product.name_he}</div>
-            )}
+            <div style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.15, textAlign: "right" }}>{product.name_he}</div>
             <div style={{ color: gold, fontSize: 18, marginTop: 6 }}>{product.subtitle_he}</div>
             <p style={{ fontSize: 12, lineHeight: 1.7, marginTop: 12, whiteSpace: "pre-line", color: "#2c2926" }}>{product.description_he}</p>
             {family && (
               <div style={{ fontSize: 11, color: muted, marginTop: 10 }}>
                 {settings.sheet_family} {family.name_he}
-                {product.code?.trim() ? <> · {settings.sheet_code} <span dir="ltr">{product.code}</span></> : null}
               </div>
             )}
           </div>
@@ -291,7 +286,7 @@ export default function ProductSheet({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sheetDrawing}
-                  alt={`שרטוט היצרן ${product.code || product.name_he}`}
+                  alt={`שרטוט היצרן ${product.name_he}`}
                   crossOrigin="anonymous"
                   // A little shorter when a note sits under it, so the sheet still fits one A4 page.
                   style={{ width: "100%", height: drawingClarification ? 168 : 200, objectFit: "contain" }}
