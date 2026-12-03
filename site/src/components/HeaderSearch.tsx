@@ -35,17 +35,8 @@ export default function HeaderSearch({
   const hasMore = Boolean(hits && hits.length > limit);
   const allHref = `/products?q=${encodeURIComponent(q.trim())}`;
 
-  // The field lives in the header itself: typing there shows the results under the header, nothing else opens.
-  const [phone, setPhone] = useState(false);
+  // The field lives in the header (on a phone, in its menu): typing there shows the results under the header.
   const showing = open && Boolean(hits);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width:820px)");
-    const update = () => setPhone(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   // Closing (Escape, a click outside, a pick, a new page) empties the field.
   const [wasOpen, setWasOpen] = useState(open);
@@ -72,8 +63,10 @@ export default function HeaderSearch({
   useEffect(() => {
     if (!open) return;
     const measure = () => {
+      // Under the header, or on a phone under the field itself (it sits in the open menu, below the header bar).
       const hdr = document.getElementById("hdr");
-      const nextH = Math.ceil(hdr?.getBoundingClientRect().height ?? varHdr());
+      const field = fieldRef.current?.getBoundingClientRect();
+      const nextH = Math.ceil(Math.max(hdr?.getBoundingClientRect().height ?? varHdr(), field ? field.bottom + 8 : 0));
       setHeaderH(nextH);
       const sheetTop = nextH;
       // Keep room for the "view all" CTA under the list so the panel never scrolls.
@@ -156,7 +149,7 @@ export default function HeaderSearch({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showing && active >= 0 ? `${listId}-${shown[active]?.slug}` : undefined}
-          placeholder={phone ? "חיפוש" : labels.search}
+          placeholder={labels.search}
           autoComplete="off"
           enterKeyHint="search"
           value={q}
