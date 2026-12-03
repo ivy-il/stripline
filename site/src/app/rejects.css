@@ -122,3 +122,10 @@
 /* Section 14: a product photo on a white or grey backdrop melts into the light card, also for a new product
    (until now only the photos listed in data/grey-backdrop.json did), so no grey box shows around it. */
 .pc .ph img, .cb-thumb img, .pgrid .pc img { mix-blend-mode: darken; }
+
+/* Phones: the search is the first line of the menu (☰), the full width, with its whole label (client, December 2026). */
+@media (max-width:820px){
+  #mainnav .hdr-search-btn{flex:none;width:100%;max-width:none;min-height:48px;margin:6px 0 8px;padding-inline:14px 16px;gap:10px;background:#FDFCFA;border-color:var(--line);color:var(--ink)}
+  #mainnav .hdr-search-btn:focus-within{background:#fff;border-color:var(--ink)}
+}
+.hdr-hits-more .btn{justify-content:center}

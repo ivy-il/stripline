@@ -123,9 +123,9 @@ export default function AlbumBook({ spreads, labels, tools = false, start = 0, c
       <CatalogTools leaves={leaves} mode={mode} labels={labels} current={index} onGo={go} tools={tools} />
       {/* Remounted when the layout changes: a phone shows single pages, a wider screen the open spread. */}
       <PaperBook key={mode} ref={paper} leaves={leaves} labels={labels} start={index} single={mobile} onIndex={onIndex} onOpen={open} onAct={onAct} />
-      {mobile ? (
-        cta
-      ) : (
+      {/* One page at a time (phones): no "browse the catalogue" button under the book. The page gets the room, and a
+          tap on the page already opens the product (client, December 2026). */}
+      {mobile ? null : (
         // design: .book-foot — family and product name at the start, the catalogue button at the end
         <div className="book-foot album-foot">
           <div className="book-cap" aria-live="polite">
