@@ -32,7 +32,8 @@
 .cb-open-text .cb-name { font-size: 1.85em; }
 .cb-open-text .cb-thumb { height: auto; flex: 0 1 22cqh; min-height: 8cqh; }
 .cb-desc { display: flex; flex: 1 1 auto; min-height: 3.2em; flex-direction: column; gap: .3em; }
-.cb-desc .cb-text { flex: 0 1 auto; min-height: 0; overflow: hidden; text-align: justify; text-align-last: start; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); }
+.cb-desc .cb-text { flex: 0 1 auto; min-height: 0; overflow: hidden; text-align: justify; text-align-last: start; }
+.cb-desc .cb-text[data-cut="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); }
 .cb-more-link { flex: none; align-self: flex-start; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
 .cb-open-text .cb-spec, .cb-open-text .cb-acts { flex: none; }
 .cb-open-text .cb-row { padding-block: 1.1cqh; }
@@ -132,3 +133,9 @@
 .cb-phone { font-size: clamp(12.5px, 3.9cqw, 17px); }
 .toc-jump { border-top: 0; border-bottom: 1px solid var(--line); padding: 10px 1.1em 22px; }
 .album[data-mobile="true"] .book-tools .toc-list { width: min(calc(100vw - 32px), 420px); }
+
+/* Phone: the page as large as the screen allows (the client's reference): the width of the screen less an 8px
+   gutter on each side (at most 640px, on an upright tablet), and the height left under the header and the navigation row (AlbumBook's phoneSize). */
+.album[data-mobile="true"] { gap: 10px; }
+.album[data-mobile="true"] .album-phone-cb { flex: none; width: min(calc(100vw - 16px), 640px); max-width: none; }
+.album[data-mobile="true"] .book-tools { margin-bottom: 0; }
