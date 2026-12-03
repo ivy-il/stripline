@@ -106,12 +106,24 @@ function Rows({ spread: s }: { spread: AlbumSpread }) {
   );
 }
 
-/** The description; what does not fit fades out, and the link leads to the whole text on the product page. */
+/**
+ * The description; only text that does not fit fades out (data-cut, kept up to date as the page changes size),
+ * and the link leads to the whole text on the product page.
+ */
+const markCut = (el: HTMLElement | null) => {
+  if (!el) return;
+  const check = () => { el.dataset.cut = String(el.scrollHeight > el.clientHeight + 1); };
+  check();
+  const watch = new ResizeObserver(check);
+  watch.observe(el);
+  return () => watch.disconnect();
+};
+
 function Description({ spread: s }: { spread: AlbumSpread }) {
   if (!s.fullDescription) return null;
   return (
     <span className="cb-desc">
-      <span className="cb-text">{s.fullDescription}</span>
+      <span className="cb-text" ref={markCut}>{s.fullDescription}</span>
       <a className="cb-more-link" href={`/products/${s.slug}`} onClick={stop}>לתיאור המלא</a>
     </span>
   );

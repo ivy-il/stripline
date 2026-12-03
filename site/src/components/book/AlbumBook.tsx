@@ -263,16 +263,17 @@ const PaperBook = forwardRef<PaperBookHandle, {
       if (cancelled) return;
       const first = Math.max(0, Math.min(last, start));
       current.current = first;
+      const size = phone ? phoneSize(box.current) : { width: 600, height: 484 };
       flips.current = els.map((el, deck) => {
         const pageEls = Array.from(el.querySelectorAll<HTMLElement>(".sp-page"));
         // page-flip removes the element it was given on destroy(), so it gets a disposable host.
         const host = document.createElement("div");
         el.appendChild(host);
         const pf = new PageFlip(host, {
-          // design: each page of the spread is 1.24 wide to 1 high (.book .leaf); the phone's page is 354 x 420
-          // at a 390px screen (rejects doc, section 4).
-          width: phone ? 590 : 600,
-          height: phone ? 700 : 484,
+          // design: each page of the spread is 1.24 wide to 1 high (.book .leaf); the phone's page fills the screen
+          // under the header and the navigation row (phoneSize).
+          width: size.width,
+          height: size.height,
           size: "stretch",
           // page-flip shows one page only when the book is narrower than two minimum pages: a single page sets a
           // minimum no screen reaches (so a portrait tablet also gets one page), and the host's matching CSS minimum
@@ -399,6 +400,21 @@ const PaperBook = forwardRef<PaperBookHandle, {
     </div>
   );
 });
+
+/**
+ * The phone's page: the full width of the book and the height left on the screen under the site's header and the
+ * book's navigation row, like a printed catalogue opened on the phone (the client's reference, December 2026).
+ * Kept between 1.15 and 1.9 times the width, so a short landscape screen or a very tall one stays a page.
+ */
+function phoneSize(box: HTMLElement | null): { width: number; height: number } {
+  const width = box?.clientWidth || window.innerWidth - 16;
+  // With the navigation row just under the site's header, the page should reach the bottom of the screen.
+  const header = document.querySelector("header")?.getBoundingClientRect().height ?? 56;
+  const tools = box?.parentElement?.querySelector<HTMLElement>(".book-tools");
+  const above = box && tools ? box.getBoundingClientRect().top - tools.getBoundingClientRect().top : 64;
+  const room = window.innerHeight - header - above - 28;
+  return { width: Math.round(width), height: Math.round(Math.min(Math.max(room, width * 1.15), width * 1.9)) };
+}
 
 /** Shows one of the phone's two stacked decks and hides the other. */
 function showDeck(decks: React.RefObject<HTMLDivElement | null>[], visible: number) {
