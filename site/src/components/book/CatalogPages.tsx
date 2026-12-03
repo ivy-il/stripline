@@ -9,15 +9,14 @@ import type { BookAct } from "./BookPopupPages";
 import "./catalog-pages.css";
 
 /**
- * The flip book's pages (rejects doc, sections 4–6), one template for every product:
- *  - opening: the room photo over 70% of the open spread (65% on a narrower screen), from the right page across the
- *    fold, and on the rest of the left page the name, a summary of up to four lines and the PDF button, always in
- *    the same place. No dark box over the photo.
- *  - details (the next leaf): the product photo, the full description, the usage, sizes and finish, and the
- *    documents in a fixed actions area of buttons of one size.
- *  - continuation: the rest of a long description.
- * On a phone a leaf is one portrait page: the opening has the name and summary on its top 40% and the photo on its
- * bottom 60%. Every page has its printed number, the same one the table of contents and "go to page" use.
+ * The flip book's pages, one template for every product, two printed pages each:
+ *  - wider screen, one open spread at 70/30: the room photo over 70% of the spread, from
+ *    the right page across the fold; on the rest of the left page the product: name, product photo, description,
+ *    usage and finish, and the documents in a fixed actions area of buttons of one size. No dark box over the photo.
+ *  - phone, one portrait page at a time: the opening page (name and summary on top, the photo under them) and the
+ *    details page.
+ * A description too long for its place fades out, with a link to the product page. Every page has its printed
+ * number, the same one the table of contents and "go to page" use.
  */
 type Props = { leaf: Leaf; labels: AlbumLabels; onAct: (slug: string, act: BookAct) => void; sharp?: boolean; pages: number[] };
 
@@ -107,58 +106,38 @@ function Rows({ spread: s }: { spread: AlbumSpread }) {
   );
 }
 
+/** The description; what does not fit fades out, and the link leads to the whole text on the product page. */
+function Description({ spread: s }: { spread: AlbumSpread }) {
+  if (!s.fullDescription) return null;
+  return (
+    <span className="cb-desc">
+      <span className="cb-text">{s.fullDescription}</span>
+      <a className="cb-more-link" href={`/products/${s.slug}`} onClick={stop}>לתיאור המלא</a>
+    </span>
+  );
+}
+
 /* ---------------------------------- the open spread (two pages) ---------------------------------- */
 
-/** One page of an open spread. `side` is where the page lies: the right page is read first. */
+/** One page of the open spread. `side` is where the page lies: the right page is read first. */
 export function SpreadLeafPage({ leaf, labels, onAct, sharp = false, pages, side }: Props & { side: "right" | "left" }) {
   const s = leaf.spread;
-  const n = side === "right" ? pages[0] : pages[1];
-  if (leaf.kind === "open") {
-    return (
-      <span className={`album-face cb-page cb-open cb-${side}`}>
-        <span className="cb-photo-box"><Photo spread={s} sharp={sharp} /></span>
-        {side === "left" && (
-          <span className="cb-open-text">
+  return (
+    <span className={`album-face cb-page cb-open cb-${side}`}>
+      <span className="cb-photo-box"><Photo spread={s} sharp={sharp} /></span>
+      {side === "left" && (
+        <span className="cb-open-text">
+          <span className="cb-head">
             <Crumb spread={s} />
             <span className="cb-name">{s.name}</span>
-            <span className="cb-summary">{s.summary}</span>
-            <Pdf slug={s.slug} label={labels.pp_sheet_btn} />
           </span>
-        )}
-        <Num n={n} />
-      </span>
-    );
-  }
-  // Details (and continuation): the right page has the product and its text, the left page the specification and
-  // the documents.
-  if (side === "right") {
-    return (
-      <span className={`album-face cb-page cb-details cb-right${leaf.kind === "more" ? " cb-more" : ""}`}>
-        <span className="cb-head">
-          <Crumb spread={s} details />
-          <span className="cb-name cb-name-sm">{s.name}</span>
-        </span>
-        {leaf.kind === "details" && <ProductThumb spread={s} sharp={sharp} onAct={onAct} />}
-        {leaf.text && <span className="cb-text">{leaf.text}</span>}
-        <Num n={n} />
-      </span>
-    );
-  }
-  return (
-    <span className="album-face cb-page cb-details cb-left">
-      {leaf.kind === "details" && (
-        <span className="cb-spec">
-          <Rows spread={s} />
-          {s.sizes.length > 0 && (
-            <span className="cb-row cb-row-list">
-              <b>מידות</b>
-              <span className="cb-sizes">{s.sizes.slice(0, 6).map((x) => <span key={x}>{x}</span>)}</span>
-            </span>
-          )}
+          <ProductThumb spread={s} sharp={sharp} onAct={onAct} />
+          <Description spread={s} />
+          <span className="cb-spec"><Rows spread={s} /></span>
+          <Actions spread={s} labels={labels} onAct={onAct} />
         </span>
       )}
-      {leaf.actions && <Actions spread={s} labels={labels} onAct={onAct} />}
-      <Num n={n} />
+      <Num n={side === "right" ? pages[0] : pages[1]} />
     </span>
   );
 }
@@ -181,19 +160,14 @@ export function PhoneLeafPage({ leaf, labels, onAct, sharp = false, pages }: Pro
     );
   }
   return (
-    <span className={`album-face cb-page cb-phone cb-phone-details${leaf.kind === "more" ? " cb-more" : ""}`}>
+    <span className="album-face cb-page cb-phone cb-phone-details">
       <span className="cb-topline"><Crumb spread={s} details /><Num n={pages[0]} /></span>
       <span className="cb-name cb-name-sm">{s.name}</span>
-      {leaf.kind === "details" && <ProductThumb spread={s} sharp={sharp} onAct={onAct} />}
-      {leaf.kind === "details" && s.usage && <span className="cb-row"><b>שימוש</b><span>{s.usage}</span></span>}
-      {leaf.kind === "details" && s.materials.length > 0 && <span className="cb-row"><b>גימור</b><span>{s.materials.slice(0, 2).join(" · ")}</span></span>}
-      {leaf.text && (
-        <span className="cb-block">
-          {leaf.kind === "details" && <b>תיאור</b>}
-          <span className="cb-text">{leaf.text}</span>
-        </span>
-      )}
-      {leaf.actions && <Actions spread={s} labels={labels} onAct={onAct} />}
+      <ProductThumb spread={s} sharp={sharp} onAct={onAct} />
+      {s.usage && <span className="cb-row"><b>שימוש</b><span>{s.usage}</span></span>}
+      {s.materials.length > 0 && <span className="cb-row"><b>גימור</b><span>{s.materials.slice(0, 2).join(" · ")}</span></span>}
+      <Description spread={s} />
+      <Actions spread={s} labels={labels} onAct={onAct} />
     </span>
   );
 }

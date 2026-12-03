@@ -1,8 +1,7 @@
 /* The flip book's pages (CatalogPages.tsx; rejects doc, sections 4–6). Sizes follow the page (container units of
-   .album-face), so the spread scales with the book. --ps is the photo's share of the open spread: 70% on a wide
-   screen, 65% on a narrower one; the text takes the rest of the left page. */
+   .album-face), so the spread scales with the book. --ps is the photo's share of the open spread: 70%,
+   the text takes the rest of the left page. */
 .album { --ps: .7; }
-@media (max-width: 1199px) { .album { --ps: .65; } }
 
 .cb-page { background: #fff; color: var(--ink); font-size: max(11px, 2.35cqw); line-height: 1.55; }
 .cb-page img { -webkit-user-drag: none; user-select: none; }
@@ -24,12 +23,21 @@
 .cb-open.cb-right .cb-photo-box { left: calc(100% - var(--ps) * 200%); }
 .cb-open.cb-left .cb-photo-box { left: calc(200% - var(--ps) * 200%); }
 .cb-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.cb-open-text { position: absolute; inset-block: 0; left: 0; width: calc(200% - var(--ps) * 200%); display: flex; flex-direction: column; gap: 2.4cqh; padding: 11cqh 5.5cqw 0; direction: rtl; }
+.cb-open-text { position: absolute; inset-block: 0; left: 0; width: calc(200% - var(--ps) * 200%); display: flex; flex-direction: column; gap: 2cqh; padding: 7cqh 5cqw 11cqh; direction: rtl; font-size: .86em; }
 .cb-crumb { display: flex; flex-wrap: wrap; gap: .1em .45em; color: var(--brass); font-size: .88em; font-weight: 500; line-height: 1.4; }
 .cb-name { font-size: 2.05em; font-weight: 500; line-height: 1.12; text-wrap: balance; }
 .cb-summary { display: -webkit-box; overflow: hidden; color: #4a433c; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
-/* The PDF button: one fixed place on every opening page, clear of the page corner (page-flip turns from there). */
-.cb-open-text .cb-btn-pdf { position: absolute; bottom: 13cqh; inset-inline: 5.5cqw; }
+/* The 30% column: name, product photo, the description (it takes the room left and fades out if longer), usage and
+   finish, and the documents at the bottom, clear of the page corner (page-flip turns from there). */
+.cb-open-text .cb-name { font-size: 1.85em; }
+.cb-open-text .cb-thumb { height: auto; flex: 0 1 22cqh; min-height: 8cqh; }
+.cb-desc { display: flex; flex: 1 1 auto; min-height: 3.2em; flex-direction: column; gap: .3em; }
+.cb-desc .cb-text { flex: 0 1 auto; min-height: 0; overflow: hidden; text-align: justify; text-align-last: start; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent); }
+.cb-more-link { flex: none; align-self: flex-start; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+.cb-open-text .cb-spec, .cb-open-text .cb-acts { flex: none; }
+.cb-open-text .cb-row { padding-block: 1.1cqh; }
+.cb-open-text .cb-acts { gap: 1.2cqw; margin-top: 0; }
+.cb-open-text .cb-btn { min-height: 2.3em; padding-inline: .5em; font-size: .84em; }
 
 /* ---------- buttons: one size, also when only one is shown (a single button keeps its usual width) ---------- */
 .cb-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 2.5em; padding: .35em .8em; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-size: .86em; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
@@ -77,7 +85,7 @@
 .cb-phone .cb-text { text-align: justify; text-align-last: start; }
 .cb-phone .cb-acts { gap: 2.2cqw; }
 .cb-phone .cb-btn { font-size: .92em; min-height: 2.6em; }
-.cb-phone.cb-more .cb-text { flex: 1; }
+.cb-phone .cb-desc { min-height: 4.8em; }
 
 /* ---------- the navigation row (CatalogTools): contents, arrows, go to page ---------- */
 .book-tools { flex-wrap: nowrap; }
